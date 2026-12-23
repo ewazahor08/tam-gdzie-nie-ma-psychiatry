@@ -119,7 +119,10 @@ async function ladujPdf() {
     // worker z obcej domeny trzeba uruchomić przez blob
     const kod = await (await fetch(PDFJS + 'pdf.worker.min.mjs')).blob();
     lib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([kod], { type: 'text/javascript' }));
-    return lib.getDocument('ksiazka.pdf').promise;
+    // plik pobieramy tutaj, bo worker z blob nie korzysta z pamięci offline
+    const odp = await fetch('ksiazka.pdf');
+    if (!odp.ok) throw new Error('ksiazka.pdf ' + odp.status);
+    return lib.getDocument({ data: await odp.arrayBuffer() }).promise;
   })().catch((e) => { pdf = null; throw e; });
   return pdf;
 }
